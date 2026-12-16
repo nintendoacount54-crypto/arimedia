@@ -12,13 +12,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract project ZIP and fix apostrophe escaping
         run: |
           for z in *.zip; do
             if [ -f "$z" ]; then
               unzip -o "$z"
             fi
           done
+          sed -i "s/ר' ארי/ר\\\\' ארי/g" app/src/main/res/values/strings.xml
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -32,7 +33,7 @@ jobs:
           gradle-version: '8.5'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Rename output APK to R_ARI.apk
         run: |
